@@ -1081,6 +1081,7 @@ describe("PrivateLobbyPage", () => {
       />,
     );
     await screen.findByText("Grace period: reconnecting");
+    await waitFor(() => expect(handlers).toBeDefined());
 
     act(() =>
       handlers?.onLobbyEvent(
@@ -1178,6 +1179,7 @@ describe("PrivateLobbyPage", () => {
       />,
     );
     await screen.findByRole("region", { name: "Live game status" });
+    await waitFor(() => expect(handlers).toBeDefined());
 
     act(() =>
       handlers?.onLobbyEvent(

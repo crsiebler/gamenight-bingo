@@ -10,10 +10,12 @@
     "@gamenight-bingo/patterns": "workspace:*",
     "@gamenight-bingo/themes": "workspace:*",
     "@gamenight-bingo/ui": "workspace:*",
-    "next": "16.4.1",
-    "react": "19.2.7",
-    "react-dom": "19.2.7",
-    "socket.io-client": "4.8.3"
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "socket.io-client": "4.8.4",
+    "@crsiebler/design-tokens": "file:../../vendor/design-system/crsiebler-design-tokens-0.1.0.tgz",
+    "@crsiebler/ui": "file:../../vendor/design-system/crsiebler-ui-0.1.0.tgz"
   },
   "scripts": {
     "build": "next build --webpack",
