@@ -1504,6 +1504,7 @@ describe("PrivateLobbyPage", () => {
       />,
     );
     await screen.findByRole("button", { name: /b.*1.*called - mark.*available to mark/i });
+    await waitFor(() => expect(handlers?.onPrivateEvent).toBeDefined());
     const cardId = baseline.ownCard!.id;
 
     act(() =>

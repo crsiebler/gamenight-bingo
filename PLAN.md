@@ -31,7 +31,9 @@ Baseline typecheck passed. Ordinary suite passed 759 tests and skipped 156. Prev
 
 **Runtime** — Codex on macOS arm64. The active dotfiles workspace required per-command escalation outside its write roots. Group E was verified for preparation through noninteractive automated review. Branch and HEAD matched, Git author identity resolved, the index was unstaged and unlocked, worktree and Git metadata were writable, and git add --dry-run succeeded. Browser and test processes ran without further prompts after Safari setup. Readiness depends on continued noninteractive access. Stop if manual intervention becomes mandatory. At launch confirm the target and its Git metadata are writable under the active policy, local test processes and tools can run without human prompts, and independent reviewer and follow-up support remain available. Never disable controls. Recheck branch, HEAD, staged state and ownership of prepared files before starting. Keep unrelated work outside the candidate.
 
-**Bingo integration** — Retain the stopped frontend-bingo PostgreSQL 16 service and its volume on loopback port 55436. Ten isolated databases received nine migrations each. For reuse verify project identity, ownership, health and migration history. Use separate never-used databases for database, restart, performance and each of the Brave and Safari runs. Map two distinct verified empty browser fixtures from the provisioned pool by inventory and record the mapping before use. Never reset or reuse populated data. Set TEST_DATABASE_URL and E2E_DATABASE_CONFIRMED_NONPRODUCTION only after verifying the target. Keep credentials out of logs.
+**Delivery verification** — The user requested a trusted Galena localhost certificate. A seven-day localhost SSL leaf enabled independent Brave and Safari sessions with secure cookies. Both assignments passed over HTTPS. The webkit database hosted the Brave-led run and ios_webkit the Safari-led run. The ten provisioned fixtures have now been used. Future runs need fresh isolated databases. The test container is stopped and its volume retained.
+
+**Bingo integration at launch** — Retain the stopped frontend-bingo PostgreSQL 16 service and its volume on loopback port 55436. Ten isolated databases received nine migrations each. For reuse verify project identity, ownership, health and migration history. Use separate never-used databases for database, restart, performance and each of the Brave and Safari runs. Map two distinct verified empty browser fixtures from the provisioned pool by inventory and record the mapping before use. Never reset or reuse populated data. Set TEST_DATABASE_URL and E2E_DATABASE_CONFIRMED_NONPRODUCTION only after verifying the target. Keep credentials out of logs.
 
 The local PostgreSQL fixtures use the frontend_bingo_ prefix. The chromium suffix is reserved for installed Brave and webkit for native Safari. The suffix identifies the pre-provisioned database only. Neither name selects a browser. Each invocation requires a fresh checksum and empty-table check. The first database, restart and performance runs used their matching suffixes. Database and performance repairs use the unused edge and firefox fixtures respectively. The chrome suffix captured all 11 Brave-only reference images from ba85d20 after four pixels differed in the generic animals image. The android_chromium fixture checks the candidate against those references. Run Brave with bun run test:e2e --config playwright.brave.config.ts.
 
@@ -43,7 +45,7 @@ Consume the verified local DLS builds before shared control integration. No regi
 
 ### US-000 — Dependency baseline
 
-- [ ] Story complete
+- [x] Story complete
 - Priority: 0
 - Depends on: none
 - Requirements: FR-014 and consolidated proposal F. Tooling evidence above describes the original baseline. Approved A–F scope applies. Recheck the version matrix at launch.
@@ -53,9 +55,9 @@ Consume the verified local DLS builds before shared control integration. No regi
 
 #### Acceptance criteria
 
-- [ ] Target Node 26.15.1 with Bun 1.5.0. Requalify the Brave and Safari pair after Playwright changes. Verify game-server wire compatibility and replay through reconnect.
-- [ ] Compare the existing full gate against the pinned candidate in isolation before mixing in UI changes. Use the same safe fixtures, preserve strict checks and report pre-existing failures. For new packages use the scaffold smoke checks until the product gate exists.
-- [ ] Where applicable, regenerate only the native lock and verify a clean bun install --frozen-lockfile or npm ci in an isolated checkout. Check declared versus resolved versions, peer compatibility and the project checks listed below. Keep the upgrade independently reversible. No implicit engine, service or production changes.
+- [x] Target Node 26.15.1 with Bun 1.5.0. Requalify the Brave and Safari pair after Playwright changes. Verify game-server wire compatibility and replay through reconnect.
+- [x] Compare the existing full gate against the pinned candidate in isolation before mixing in UI changes. Use the same safe fixtures, preserve strict checks and report pre-existing failures. For new packages use the scaffold smoke checks until the product gate exists.
+- [x] Where applicable, regenerate only the native lock and verify a clean bun install --frozen-lockfile or npm ci in an isolated checkout. Check declared versus resolved versions, peer compatibility and the project checks listed below. Keep the upgrade independently reversible. No implicit engine, service or production changes.
 
 | Public package              | Committed declaration or proposal | Proposed exact target |
 | --------------------------- | --------------------------------- | --------------------- |
@@ -92,7 +94,7 @@ Consume the verified local DLS builds before shared control integration. No regi
 
 ### US-001 — Session reconciliation
 
-- [ ] Story complete
+- [x] Story complete
 - Priority: 1
 - Depends on: US-000
 - Requirements: APP-008.1
@@ -102,13 +104,13 @@ Consume the verified local DLS builds before shared control integration. No regi
 
 #### Acceptance criteria
 
-- [ ] Separate transport, snapshot acceptance and command reconciliation. Preserve server authority, existing contracts, domain and game UI package boundaries.
-- [ ] Replay out-of-order snapshots, duplicate deliveries and lost mark acknowledgements. Verify monotonic accepted state, no duplicate commands and explicit unresolved feedback.
-- [ ] Add automated coverage for this fixture and run `bun run test`. Apply the rendered procedure for visible changes.
+- [x] Separate transport, snapshot acceptance and command reconciliation. Preserve server authority, existing contracts, domain and game UI package boundaries.
+- [x] Replay out-of-order snapshots, duplicate deliveries and lost mark acknowledgements. Verify monotonic accepted state, no duplicate commands and explicit unresolved feedback.
+- [x] Add automated coverage for this fixture and run `bun run test`. Apply the rendered procedure for visible changes.
 
 ### US-002 — Round presentation
 
-- [ ] Story complete
+- [x] Story complete
 - Priority: 2
 - Depends on: US-001
 - Requirements: APP-008.2
@@ -118,13 +120,13 @@ Consume the verified local DLS builds before shared control integration. No regi
 
 #### Acceptance criteria
 
-- [ ] Separate setup, host controls, live card, history and outcomes. Keep dirty setup and audio preferences stable through resync.
-- [ ] Run host and player fixtures through disconnect, recovery and round end. Compare accepted marks, outcome, mute and volume across transitions.
-- [ ] Add automated coverage for this fixture and run `bun run test`. Apply the rendered procedure for visible changes.
+- [x] Separate setup, host controls, live card, history and outcomes. Keep dirty setup and audio preferences stable through resync.
+- [x] Run host and player fixtures through disconnect, recovery and round end. Compare accepted marks, outcome, mute and volume across transitions.
+- [x] Add automated coverage for this fixture and run `bun run test`. Apply the rendered procedure for visible changes.
 
 ### US-003 — Card accessibility
 
-- [ ] Story complete
+- [x] Story complete
 - Priority: 3
 - Depends on: US-000
 - Requirements: APP-008.3
@@ -134,13 +136,13 @@ Consume the verified local DLS builds before shared control integration. No regi
 
 #### Acceptance criteria
 
-- [ ] Keep keyboard cell navigation, focus restoration and coordinated announcements. Use readable labels and recognizable marks across themes and reduced motion.
-- [ ] Traverse the card at narrow width, dismiss End round and complete the round. Assert visible focus, one result announcement and distinct free, called and marked states.
-- [ ] Add automated coverage for this fixture and run `bun run test`. Apply the rendered procedure for visible changes.
+- [x] Keep keyboard cell navigation, focus restoration and coordinated announcements. Use readable labels and recognizable marks across themes and reduced motion.
+- [x] Traverse the card at narrow width, dismiss End round and complete the round. Assert visible focus, one result announcement and distinct free, called and marked states.
+- [x] Add automated coverage for this fixture and run `bun run test`. Apply the rendered procedure for visible changes.
 
 ### US-004 — Integrated acceptance
 
-- [ ] Story complete
+- [x] Story complete
 - Priority: 4
 - Depends on: US-000, US-001, US-002, US-003
 - Requirements: APP-008.1–3, FR-014 and all listed FR and VR criteria
@@ -150,9 +152,9 @@ Consume the verified local DLS builds before shared control integration. No regi
 
 #### Acceptance criteria
 
-- [ ] Verify all three scenarios end to end with the same candidate and applicable shared requirements. Preserve previous successful flows while exercising the documented failures.
-- [ ] The lobby template owns reconciliation and focus refs. Card state labels start at 0.55rem. Check actual glyph bounds at zoom, horizontal scroll cues, and focus across themes when controls change state. Repeat the source audit in the running product and assert the specified recovery and interface outcomes.
-- [ ] Run the full gate and rendered procedure below. Require independent integrated review against the confirmed base before scoped local delivery.
+- [x] Verify all three scenarios end to end with the same candidate and applicable shared requirements. Preserve previous successful flows while exercising the documented failures.
+- [x] The lobby template owns reconciliation and focus refs. Card state labels start at 0.55rem. Check actual glyph bounds at zoom, horizontal scroll cues, and focus across themes when controls change state. Repeat the source audit in the running product and assert the specified recovery and interface outcomes.
+- [x] Run the full gate and rendered procedure below. Require independent integrated review against the confirmed base before scoped local delivery.
 
 ## Verification and coverage
 
