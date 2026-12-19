@@ -1,3 +1,5 @@
+@import "@crsiebler/design-tokens/styles.css" layer(base);
+@import "@crsiebler/ui/styles.css" layer(base);
 :root {
   --bingo-ink: #102a43;
   --bingo-paper: #fff8e8;
@@ -36,7 +38,7 @@ body {
     linear-gradient(180deg, #fff8e8 0%, #fffdf7 52%, #e9f8f2 100%);
   color: var(--bingo-ink);
   margin: 0;
-  min-width: 20rem;
+  min-width: 0;
 }
 
 button:focus-visible,
@@ -1105,10 +1107,14 @@ h2 {
 
 .bingo-card-scroll {
   overflow-x: auto;
+  scroll-padding-inline: 0.65rem;
   padding: 0.65rem;
+  container-type: inline-size;
+  overscroll-behavior-inline: contain;
 }
 
 .bingo-card {
+  min-width: 21rem;
   border-collapse: separate;
   border-spacing: 0.35rem;
   margin: 0 auto;
@@ -1208,14 +1214,20 @@ h2 {
   color: var(--bingo-theme-card-unavailable-text);
 }
 
+.bingo-card-cell:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -4px;
+}
 .bingo-card-value {
+  font-variant-numeric: tabular-nums;
   font-size: clamp(0.95rem, 4vw, 1.45rem);
   font-weight: 900;
   line-height: 1;
 }
 
 .bingo-card-state {
-  font-size: clamp(0.55rem, 2.2vw, 0.72rem);
+  font-size: clamp(0.75rem, 2.4vw, 0.875rem);
+  overflow-wrap: anywhere;
   font-weight: 800;
   line-height: 1.05;
   text-align: center;
@@ -1448,5 +1460,24 @@ h2 {
   .winner-list li,
   .winner-list span {
     border-color: CanvasText;
+  }
+}
+
+.card-navigation-hint {
+  display: none;
+}
+@container (width < 21rem) {
+  .card-navigation-hint {
+    display: block;
+    position: sticky;
+    inset-inline-start: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    margin-block: 0 0.75rem;
+  }
+}
+@media (forced-colors: active) {
+  .bingo-card-cell:focus-visible {
+    outline-color: Highlight;
   }
 }

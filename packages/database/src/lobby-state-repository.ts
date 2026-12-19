@@ -719,11 +719,14 @@ function isActiveLobbyCodeCollision(error: unknown): boolean {
   const adapterError = meta.driverAdapterError as
     | {
         readonly cause?: {
-          readonly constraint?: { readonly fields?: unknown };
+          readonly constraint?: { readonly fields?: unknown; readonly index?: unknown };
         };
       }
     | undefined;
-  const fields = adapterError?.cause?.constraint?.fields;
+  const constraint = adapterError?.cause?.constraint;
+  // Prisma's PostgreSQL adapter prefers an index name when one is reported.
+  if (constraint?.index !== undefined) return constraint.index === "lobbies_active_code_key";
+  const fields = constraint?.fields;
   return Array.isArray(fields) && fields.length === 1 && fields[0] === "code";
 }
 
@@ -750,11 +753,15 @@ function isParticipantSessionTokenHashCollision(error: unknown): boolean {
   const adapterError = meta.driverAdapterError as
     | {
         readonly cause?: {
-          readonly constraint?: { readonly fields?: unknown };
+          readonly constraint?: { readonly fields?: unknown; readonly index?: unknown };
         };
       }
     | undefined;
-  const fields = adapterError?.cause?.constraint?.fields;
+  const constraint = adapterError?.cause?.constraint;
+  // Prisma's PostgreSQL adapter prefers an index name when one is reported.
+  if (constraint?.index !== undefined)
+    return constraint.index === "participant_sessions_token_hash_key";
+  const fields = constraint?.fields;
   return (
     Array.isArray(fields) &&
     fields.length === 1 &&

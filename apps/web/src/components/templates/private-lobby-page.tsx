@@ -1,35 +1,50 @@
 "use client";
+import { Button as RetryButton } from "@crsiebler/ui";
+import { cardBallLabel, LiveCard } from "@/features/lobby/LiveCard";
+import { ballLabel, CallHistory } from "@/features/lobby/CallHistory";
+import { HostActions } from "@/features/lobby/HostActions";
+import {
+  type PatternOption,
+  intervalFromValue,
+  patternLabel,
+  SetupFields,
+} from "@/features/lobby/SetupFields";
+import {
+  type PendingCommandReconciliation,
+  type PendingMarkReconciliation,
+  type UnresolvedMark,
+  setupForSnapshot,
+  snapshotConfirmsCommand,
+  commandPendingMessage,
+  commandSuccessMessage,
+  absenceOverrideState,
+  snapshotConfirmsMark,
+} from "@/features/lobby/commands";
+import { validateSnapshot, applyLobbyEvent, acceptSnapshot } from "@/features/lobby/snapshots";
+import {
+  namesAsSentence,
+  coWinnerDurationLabel,
+  outcomeIdentityFor,
+  resultAudioIdentityFor,
+  resultAnnouncementFor,
+} from "@/features/lobby/outcomes";
+import { ThemeArtwork, ThemeAudioControls } from "@/features/lobby/theme-controls";
+
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 
 import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-  type FormEvent,
-} from "react";
-
-import {
-  SnapshotSchema,
   type ParticipantPrivateEvent,
-  type ActiveLobbyEvent,
-  type AutomaticCallInterval,
   type CallConfiguration,
   type CommandAck,
   type ParticipantSummary,
   type Snapshot,
 } from "@gamenight-bingo/contracts";
 import { calculatePatternProgress, patternCatalog } from "@gamenight-bingo/patterns";
-import {
-  getTheme,
-  themeCssVariables,
-  type ThemeAssetRole,
-  type ThemeDefinition,
-} from "@gamenight-bingo/themes";
-import { BingoCard, type BingoCardCell } from "@gamenight-bingo/ui";
+import { getTheme, themeCssVariables, type ThemeDefinition } from "@gamenight-bingo/themes";
+import { type BingoCardCell } from "@gamenight-bingo/ui";
 
-import { Button, LinkButton, Option } from "@/atoms";
-import { Select } from "@/molecules";
+import { Button, LinkButton } from "@/atoms";
+
 import {
   MarkCardCommandSession,
   PrivateLobbyFlowError,
@@ -46,12 +61,6 @@ import {
   type PrivateLobbyRealtimeHandlers,
 } from "@/lib/private-lobby-realtime";
 import { createThemeAudioController, type ThemeAudioController } from "@/lib/theme-audio";
-
-type PatternOption = {
-  category: "standard" | "shape" | "letter" | "number" | "christmas";
-  id: string;
-  name: string;
-};
 
 type PrivateLobbyPageProps = {
   code: string;
@@ -72,140 +81,6 @@ type PrivateLobbyPageProps = {
   realtimeServerUrl?: string;
 };
 
-type PendingCommandReconciliation = {
-  command: WaitingLobbyCommand;
-  eventSequence: WaitingLobbyCommandAck["eventSequence"];
-  roundId: string | null;
-  startingCallCount: number;
-};
-
-type PendingMarkReconciliation = {
-  ball: number;
-  cardId: string;
-  eventSequence: number | null;
-};
-
-type UnresolvedMark = {
-  ball: number;
-  cardId: string;
-};
-
-const AUTOMATIC_INTERVALS = [5, 10, 30, 60, 120] as const;
-const PATTERN_CATEGORY_LABELS = {
-  standard: "Standard",
-  shape: "Shape",
-  letter: "Letter",
-  number: "Number",
-  christmas: "Christmas",
-} as const;
-
-function ThemeArtwork({
-  className,
-  loaded,
-  role,
-  theme,
-}: {
-  className: string;
-  loaded: boolean;
-  role: ThemeAssetRole;
-  theme: ThemeDefinition | undefined;
-}) {
-  if (theme === undefined) return null;
-  return (
-    <span aria-hidden="true" className={`theme-artwork ${className}`} data-loaded={loaded}>
-      <span className="theme-art-fallback">◇</span>
-      <svg
-        aria-hidden="true"
-        className="theme-art-vector"
-        data-theme-asset={role}
-        focusable="false"
-        viewBox="0 0 120 120"
-      >
-        <use href={`${theme.visuals.spriteUrl}#${role}`} />
-      </svg>
-    </span>
-  );
-}
-
-function ThemeAudioControls({ controller }: { controller: ThemeAudioController }) {
-  const actionRef = useRef<HTMLButtonElement>(null);
-  const controlsRef = useRef<HTMLFieldSetElement>(null);
-  const restoreActionFocusRef = useRef(false);
-  const audio = useSyncExternalStore(
-    controller.subscribe,
-    controller.getSnapshot,
-    controller.getSnapshot,
-  );
-  const status =
-    audio.status === "locked"
-      ? "Sounds are off until you enable them. Game meaning never depends on sound."
-      : audio.status === "loading"
-        ? "Loading the selected theme sounds..."
-        : audio.status === "unavailable"
-          ? "Sounds are unavailable. Gameplay is unaffected."
-          : audio.muted
-            ? "Theme sounds are muted."
-            : "Optional theme sounds are ready.";
-
-  useEffect(() => {
-    if (!restoreActionFocusRef.current || audio.status === "loading") return;
-    restoreActionFocusRef.current = false;
-    const active = document.activeElement;
-    if (active === document.body || active === null || controlsRef.current?.contains(active)) {
-      actionRef.current?.focus();
-    }
-  }, [audio.status]);
-
-  return (
-    <fieldset className="theme-audio-controls" ref={controlsRef}>
-      <legend>Sound settings</legend>
-      <p aria-live="polite" role="status">
-        {status}
-      </p>
-      {audio.status === "ready" ? (
-        <>
-          <Button
-            onClick={() => controller.setMuted(!audio.muted)}
-            ref={actionRef}
-            type="button"
-            variant="outline"
-          >
-            {audio.muted ? "Unmute sounds" : "Mute sounds"}
-          </Button>
-          <label>
-            <span>Sound volume</span>
-            <input
-              aria-valuetext={`${Math.round(audio.volume * 100)} percent`}
-              max="100"
-              min="0"
-              onChange={(event) => controller.setVolume(Number(event.currentTarget.value) / 100)}
-              type="range"
-              value={Math.round(audio.volume * 100)}
-            />
-          </label>
-        </>
-      ) : (
-        <Button
-          disabled={audio.status === "loading"}
-          onClick={() => {
-            restoreActionFocusRef.current = true;
-            void controller.enable();
-          }}
-          ref={actionRef}
-          type="button"
-          variant="outline"
-        >
-          {audio.status === "loading"
-            ? "Loading sounds..."
-            : audio.status === "unavailable"
-              ? "Retry sounds"
-              : "Enable sounds"}
-        </Button>
-      )}
-    </fieldset>
-  );
-}
-
 function presenceText(participant: ParticipantSummary): string {
   switch (participant.presence.status) {
     case "connected":
@@ -219,13 +94,6 @@ function presenceText(participant: ParticipantSummary): string {
   }
 }
 
-function intervalFromValue(value: string): AutomaticCallInterval {
-  const interval = Number(value);
-  return AUTOMATIC_INTERVALS.includes(interval as AutomaticCallInterval)
-    ? (interval as AutomaticCallInterval)
-    : 30;
-}
-
 function eligibilityText(participant: ParticipantSummary, hasRound: boolean): string {
   if (!hasRound) {
     return participant.roundEligibility === "playing"
@@ -237,99 +105,6 @@ function eligibilityText(participant: ParticipantSummary, hasRound: boolean): st
     : "Playing this round";
 }
 
-function patternLabel(pattern: PatternOption, duplicateNames: ReadonlySet<string>): string {
-  return duplicateNames.has(pattern.name)
-    ? `${pattern.name} (${PATTERN_CATEGORY_LABELS[pattern.category]})`
-    : pattern.name;
-}
-
-function ballLabel(ball: number): string {
-  return `${["B", "I", "N", "G", "O"][Math.floor((ball - 1) / 15)]} ${ball}`;
-}
-
-function namesAsSentence(names: readonly string[]): string {
-  if (names.length < 2) return names[0] ?? "The confirmed winner";
-  if (names.length === 2) return `${names[0]} and ${names[1]}`;
-  return `${names.slice(0, -1).join(", ")}, and ${names.at(-1)}`;
-}
-
-function coWinnerDurationLabel(openedAt: string, closesAt: string): string {
-  const durationMs = Date.parse(closesAt) - Date.parse(openedAt);
-  if (durationMs < 1_000) return `${durationMs}-millisecond`;
-  const seconds = durationMs / 1_000;
-  return `${Number.isInteger(seconds) ? seconds : seconds.toFixed(3).replace(/0+$/, "")}-second`;
-}
-
-function outcomeIdentityFor(snapshot: Snapshot): string | null {
-  const round = snapshot.round;
-  if (round?.stage === "co-winner-window") {
-    return [
-      "window",
-      round.id,
-      round.patternId,
-      round.window.triggeringCallId,
-      round.window.openedAt,
-      round.window.closesAt,
-    ].join(":");
-  }
-  if (round?.stage !== "result" && round?.stage !== "ended") return null;
-  const result = round.result;
-  if (round.stage === "ended" && result === null) {
-    return ["ended", round.id, round.patternId, round.endedAt, "no-result"].join(":");
-  }
-  if (result === null) return null;
-  return [
-    round.stage,
-    round.id,
-    round.patternId,
-    result.triggeringCallId,
-    result.openedAt,
-    result.closesAt,
-    result.settledAt,
-    ...result.winnerParticipantIds,
-  ].join(":");
-}
-
-function resultAudioIdentityFor(snapshot: Snapshot): string | null {
-  const result =
-    snapshot.round?.stage === "result" || snapshot.round?.stage === "ended"
-      ? snapshot.round.result
-      : null;
-  if (result === null || snapshot.round === null) return null;
-  return [
-    snapshot.round.id,
-    snapshot.round.patternId,
-    result.triggeringCallId,
-    result.openedAt,
-    result.closesAt,
-    result.settledAt,
-    ...result.winnerParticipantIds,
-  ].join(":");
-}
-
-function resultAnnouncementFor(snapshot: Snapshot): string | null {
-  const result =
-    snapshot.round?.stage === "result"
-      ? snapshot.round.result
-      : snapshot.round?.stage === "ended"
-        ? snapshot.round.result
-        : null;
-  if (result === null) return null;
-  const patternName =
-    patternCatalog.find(({ id }) => id === snapshot.round?.patternId)?.name ?? "the pattern";
-  const winners = result.winnerParticipantIds.flatMap((participantId) => {
-    const participant = snapshot.participants.find(({ id }) => id === participantId);
-    return participant === undefined ? [] : [participant];
-  });
-  if (winners.some(({ id }) => id === snapshot.self.id)) {
-    if (winners.length === 1) return `Results confirmed. You won ${patternName}.`;
-    return `Results confirmed. You and ${winners.length - 1} other ${winners.length === 2 ? "participant" : "participants"} won ${patternName}.`;
-  }
-  return winners.length === 1
-    ? `Results confirmed. ${winners[0]?.username ?? "One participant"} won ${patternName}.`
-    : `Results confirmed. ${winners.length} participants won ${patternName}.`;
-}
-
 function pauseDescription(reason: "host-command" | "host-absent" | "participant-absent"): string {
   switch (reason) {
     case "host-command":
@@ -339,282 +114,6 @@ function pauseDescription(reason: "host-command" | "host-absent" | "participant-
     case "participant-absent":
       return "Paused because a player is absent.";
   }
-}
-
-function validateSnapshot(snapshot: Snapshot): Snapshot | null {
-  const parsed = SnapshotSchema.safeParse(snapshot);
-  return parsed.success ? parsed.data : null;
-}
-
-function mergeAppendOnlyMarks(current: Snapshot | null, next: Snapshot): Snapshot | null {
-  if (current === null || current.ownCard?.id !== next.ownCard?.id) return validateSnapshot(next);
-  const markIds = new Set(next.ownMarks.map(({ id }) => id));
-  const markedBalls = new Set(next.ownMarks.map(({ ball }) => ball));
-  const retained = current.ownMarks.filter(
-    ({ id, ball }) => !markIds.has(id) && !markedBalls.has(ball),
-  );
-  return validateSnapshot({ ...next, ownMarks: [...next.ownMarks, ...retained] });
-}
-
-function applyLobbyEvent(snapshot: Snapshot, event: ActiveLobbyEvent): Snapshot | null {
-  if (event.type === "call") {
-    if (
-      snapshot.round === null ||
-      event.call.roundId !== snapshot.round.id ||
-      event.call.position !== snapshot.calls.length + 1 ||
-      snapshot.calls.some(({ id, ball }) => id === event.call.id || ball === event.call.ball)
-    ) {
-      return null;
-    }
-    return validateSnapshot({
-      ...snapshot,
-      generatedAt: event.occurredAt,
-      lastEventSequence: event.eventSequence,
-      calls: [...snapshot.calls, event.call],
-      timer: snapshot.timer?.kind === "automatic-call" ? null : snapshot.timer,
-    });
-  }
-
-  if (event.type === "presence") {
-    const prior = snapshot.participants.find(({ id }) => id === event.presence.participantId);
-    if (prior === undefined || event.presence.generation < prior.presence.generation) return null;
-    const participants = snapshot.participants.map((participant) =>
-      participant.id === event.presence.participantId
-        ? { ...participant, presence: event.presence }
-        : participant,
-    );
-    return validateSnapshot({
-      ...snapshot,
-      generatedAt: event.occurredAt,
-      lastEventSequence: event.eventSequence,
-      participants,
-      self:
-        snapshot.self.id === event.presence.participantId
-          ? { ...snapshot.self, presence: event.presence }
-          : snapshot.self,
-    });
-  }
-
-  if (event.type === "configuration") return null;
-
-  if (snapshot.round === null) return null;
-  if (event.type === "stage" || event.type === "round-end") {
-    if (event.round.id !== snapshot.round.id) return null;
-    return validateSnapshot({
-      ...snapshot,
-      generatedAt: event.occurredAt,
-      lastEventSequence: event.eventSequence,
-      round: event.round,
-      timer: null,
-    });
-  }
-  if (event.type === "co-winner-window") {
-    if (
-      snapshot.round.stage === "waiting" ||
-      snapshot.calls.at(-1)?.id !== event.window.triggeringCallId
-    ) {
-      return null;
-    }
-    return validateSnapshot({
-      ...snapshot,
-      generatedAt: event.occurredAt,
-      lastEventSequence: event.eventSequence,
-      round: {
-        id: snapshot.round.id,
-        lobbyId: snapshot.round.lobbyId,
-        patternId: snapshot.round.patternId,
-        callConfiguration: snapshot.round.callConfiguration,
-        startedAt: snapshot.round.startedAt,
-        stage: "co-winner-window",
-        window: event.window,
-      },
-      timer: {
-        kind: "co-winner",
-        triggeringCallId: event.window.triggeringCallId,
-        deadline: event.window.closesAt,
-      },
-    });
-  }
-  if (
-    snapshot.round.stage === "waiting" ||
-    snapshot.calls.at(-1)?.id !== event.result.triggeringCallId
-  ) {
-    return null;
-  }
-  return validateSnapshot({
-    ...snapshot,
-    generatedAt: event.occurredAt,
-    lastEventSequence: event.eventSequence,
-    round: {
-      id: snapshot.round.id,
-      lobbyId: snapshot.round.lobbyId,
-      patternId: snapshot.round.patternId,
-      callConfiguration: snapshot.round.callConfiguration,
-      startedAt: snapshot.round.startedAt,
-      stage: "result",
-      result: event.result,
-    },
-    timer: null,
-  });
-}
-
-function callConfigurationMatches(actual: CallConfiguration, expected: CallConfiguration): boolean {
-  return (
-    actual.mode === expected.mode &&
-    (actual.mode === "manual" ||
-      (expected.mode === "automatic" && actual.intervalSeconds === expected.intervalSeconds))
-  );
-}
-
-function setupForSnapshot(snapshot: Snapshot) {
-  return snapshot.round ?? snapshot.pendingSetup;
-}
-
-function snapshotConfirmsCommand(
-  snapshot: Snapshot,
-  pending: PendingCommandReconciliation,
-): boolean {
-  if (snapshot.lastEventSequence === null || snapshot.lastEventSequence < pending.eventSequence) {
-    return false;
-  }
-  if (snapshot.lastEventSequence > pending.eventSequence) return true;
-  switch (pending.command.type) {
-    case "configure": {
-      if (
-        (pending.roundId === null && snapshot.round !== null) ||
-        (pending.roundId !== null && snapshot.round?.id !== pending.roundId)
-      ) {
-        return false;
-      }
-      const setup = setupForSnapshot(snapshot);
-      return (
-        setup?.patternId === pending.command.patternId &&
-        callConfigurationMatches(setup.callConfiguration, pending.command.callConfiguration)
-      );
-    }
-    case "start-round":
-      return (
-        snapshot.round !== null &&
-        snapshot.round.stage !== "waiting" &&
-        (pending.roundId === null || snapshot.round.id === pending.roundId)
-      );
-    case "pause-round":
-      return snapshot.round?.id === pending.roundId && snapshot.round.stage === "paused";
-    case "resume-round":
-      return snapshot.round?.id === pending.roundId && snapshot.round.stage === "active";
-    case "call-next":
-      return (
-        snapshot.round?.id === pending.roundId && snapshot.calls.length > pending.startingCallCount
-      );
-    case "continue-round":
-      return (
-        snapshot.round?.id === pending.roundId &&
-        (snapshot.round?.stage === "active" || snapshot.round?.stage === "result") &&
-        snapshot.round.patternId === pending.command.patternId
-      );
-    case "end-round":
-      return snapshot.round?.id === pending.roundId && snapshot.round.stage === "ended";
-    case "override-absence": {
-      const command = pending.command as Extract<WaitingLobbyCommand, { type: "override-absence" }>;
-      const participant = snapshot.participants.find(({ id }) => id === command.participantId);
-      return (
-        participant?.presence.status === "absent" &&
-        participant.presence.generation === command.presenceGeneration &&
-        participant.presence.overridden
-      );
-    }
-  }
-}
-
-function commandPendingMessage(command: WaitingLobbyCommand): string {
-  switch (command.type) {
-    case "configure":
-      return "Saving lobby setup...";
-    case "start-round":
-      return "Starting the round...";
-    case "pause-round":
-      return "Pausing calling...";
-    case "resume-round":
-      return "Resuming calling...";
-    case "call-next":
-      return "Calling the next ball...";
-    case "continue-round":
-      return "Continuing the round...";
-    case "end-round":
-      return "Ending the round...";
-    case "override-absence":
-      return "Applying the absence override...";
-  }
-}
-
-function commandSuccessMessage(command: WaitingLobbyCommand): string {
-  switch (command.type) {
-    case "configure":
-      return "Lobby setup saved.";
-    case "start-round":
-      return "Round started.";
-    case "pause-round":
-      return "Calling paused.";
-    case "resume-round":
-      return "Calling resumed.";
-    case "call-next":
-      return "Next ball called.";
-    case "continue-round":
-      return "Round continued.";
-    case "end-round":
-      return "Round ended.";
-    case "override-absence":
-      return "Player absence override applied. Calling remains paused until you resume it.";
-  }
-}
-
-function commandActionLabel(command: WaitingLobbyCommand): string {
-  switch (command.type) {
-    case "configure":
-      return "Save setup";
-    case "start-round":
-      return "Start round";
-    case "pause-round":
-      return "Pause calling";
-    case "resume-round":
-      return "Resume calling";
-    case "call-next":
-      return "Call Next";
-    case "continue-round":
-      return "Continue round";
-    case "end-round":
-      return "End round";
-    case "override-absence":
-      return "absence override";
-  }
-}
-
-function absenceOverrideState(
-  snapshot: Snapshot,
-  command: Extract<WaitingLobbyCommand, { type: "override-absence" }>,
-): "pending" | "confirmed" | "stale" {
-  const participant = snapshot.participants.find(({ id }) => id === command.participantId);
-  if (
-    participant?.presence.status !== "absent" ||
-    participant.presence.generation !== command.presenceGeneration
-  ) {
-    return "stale";
-  }
-  return participant.presence.overridden ? "confirmed" : "pending";
-}
-
-function snapshotConfirmsMark(snapshot: Snapshot, pending: PendingMarkReconciliation): boolean {
-  return (
-    snapshot.ownCard?.id === pending.cardId &&
-    snapshot.ownMarks.some((mark) => mark.ball === pending.ball) &&
-    (pending.eventSequence === null ||
-      (snapshot.lastEventSequence !== null && snapshot.lastEventSequence >= pending.eventSequence))
-  );
-}
-
-function cardBallLabel(snapshot: Snapshot, ball: number): string {
-  const index = snapshot.ownCard?.cells.findIndex((cell) => cell === ball) ?? -1;
-  return index < 0 ? String(ball) : `${["B", "I", "N", "G", "O"][index % 5]} ${ball}`;
 }
 
 function snapshotErrorMessage(error: unknown): string {
@@ -1040,10 +539,7 @@ export function PrivateLobbyPage({
           return null;
         }
         const liveSnapshot = snapshotRef.current;
-        const stale =
-          liveSnapshot !== null &&
-          (received.lastEventSequence ?? 0) < (liveSnapshot.lastEventSequence ?? 0);
-        const next = stale ? liveSnapshot : mergeAppendOnlyMarks(liveSnapshot, received);
+        const { stale, next } = acceptSnapshot(liveSnapshot, received);
         if (next === null) {
           throw new Error("The private lobby snapshot is inconsistent.");
         }
@@ -1297,11 +793,12 @@ export function PrivateLobbyPage({
       onSnapshot(next) {
         if (terminalDeliveryClosedRef.current) return;
         const current = snapshotRef.current;
-        if (current !== null && (next.lastEventSequence ?? 0) < (current.lastEventSequence ?? 0)) {
+        const { stale, next: accepted } = acceptSnapshot(current, next);
+        if (current !== null && stale) {
           requestResync(current.lastEventSequence);
           return;
         }
-        const accepted = mergeAppendOnlyMarks(current, next);
+
         if (accepted === null) {
           requestResync(current?.lastEventSequence ?? null);
           return;
@@ -1671,6 +1168,10 @@ export function PrivateLobbyPage({
     }
   }
 
+  function dirtySetup() {
+    setSetupDraftDirty(true);
+    commandSessionRef.current = null;
+  }
   function saveSetup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (
@@ -1817,12 +1318,12 @@ export function PrivateLobbyPage({
           {!snapshotPending ? (
             <div className="private-state-actions">
               {!unavailable && snapshotErrorRetryable ? (
-                <Button
+                <RetryButton
                   onClick={() => void refreshSnapshot("Checking the lobby again...")}
                   type="button"
                 >
                   Retry
-                </Button>
+                </RetryButton>
               ) : null}
               {snapshotErrorCode === "UNAUTHORIZED" ? (
                 <LinkButton href={`/?code=${code}#join-lobby`}>Join or rejoin</LinkButton>
@@ -2188,51 +1689,22 @@ export function PrivateLobbyPage({
     </div>
   );
   const cardPanel = (
-    <section
-      aria-labelledby="card-heading"
-      className={
-        roundStage === "co-winner-window"
-          ? "lobby-panel card-panel co-winner-card-panel"
-          : "lobby-panel card-panel"
-      }
+    <LiveCard
       key="card"
-      ref={cardPanelRef}
-    >
-      <p className="eyebrow">Your numbers</p>
-      <h2 id="card-heading">Your card</h2>
-      <ThemeArtwork
-        className="theme-card-decoration"
-        loaded={themeSpriteLoaded}
-        role="card-decoration"
-        theme={activeTheme}
-      />
-      <ThemeArtwork
-        className="theme-dauber-art"
-        loaded={themeSpriteLoaded}
-        role="dauber"
-        theme={activeTheme}
-      />
-      {snapshot.ownCard === null ? (
-        <p className="waiting-note">{missingCardMessage}</p>
-      ) : (
-        <BingoCard
-          cells={cardCells}
-          onMark={(ball) => void markCard(ball)}
-          pendingBall={markPendingBall}
-          statusMessage={markMessage}
-          {...(cardUnavailableReason === undefined
-            ? {}
-            : { unavailableReason: cardUnavailableReason })}
-        />
-      )}
-      {marksAvailable &&
-      unresolvedMark !== null &&
-      snapshot.ownCard?.id === unresolvedMark.cardId ? (
-        <Button onClick={() => void markCard(unresolvedMark.ball)} type="button" variant="outline">
-          Retry {cardBallLabel(snapshot, unresolvedMark.ball)} mark
-        </Button>
-      ) : null}
-    </section>
+      snapshot={snapshot}
+      roundStage={roundStage}
+      cardPanelRef={cardPanelRef}
+      activeTheme={activeTheme}
+      themeSpriteLoaded={themeSpriteLoaded}
+      missingCardMessage={missingCardMessage}
+      cardCells={cardCells}
+      markCard={markCard}
+      markPendingBall={markPendingBall}
+      markMessage={markMessage}
+      cardUnavailableReason={cardUnavailableReason}
+      marksAvailable={marksAvailable}
+      unresolvedMark={unresolvedMark}
+    />
   );
 
   return (
@@ -2402,116 +1874,26 @@ export function PrivateLobbyPage({
               Host controls
             </h2>
             <p className="host-control-guidance">{hostControlGuidance}</p>
-            <div className="host-round-actions">
-              {roundStage === "active" ? (
-                <Button
-                  data-host-action="pause-round"
-                  disabled={hostControlsUnavailable}
-                  onClick={() => void runCommand({ type: "pause-round", code })}
-                  type="button"
-                  variant="outline"
-                >
-                  Pause calling
-                </Button>
-              ) : null}
-              {roundStage === "paused" ? (
-                <Button
-                  data-host-action="resume-round"
-                  disabled={hostControlsUnavailable || blockingAbsentPlayer}
-                  onClick={() => void runCommand({ type: "resume-round", code })}
-                  type="button"
-                >
-                  Resume calling
-                </Button>
-              ) : null}
-              {canCallNext ? (
-                <Button
-                  data-host-action="call-next"
-                  disabled={hostControlsUnavailable || blockingAbsentPlayer}
-                  onClick={() => void runCommand({ type: "call-next", code })}
-                  ref={callNextButtonRef}
-                  type="button"
-                >
-                  Call Next
-                </Button>
-              ) : null}
-              {roundStage === "result" &&
-              continuationPatternId !== undefined &&
-              continuationPatternId !== null ? (
-                <Button
-                  data-host-action="continue-round"
-                  data-pattern-id={continuationPatternId}
-                  disabled={hostControlsUnavailable || blockingAbsentPlayer}
-                  onClick={() =>
-                    void runCommand({
-                      type: "continue-round",
-                      code,
-                      patternId: continuationPatternId,
-                    })
-                  }
-                  type="button"
-                >
-                  Continue to {continuationPatternName}
-                </Button>
-              ) : null}
-              {roundStage === "active" || roundStage === "paused" || roundStage === "result" ? (
-                <Button
-                  data-host-action="end-round"
-                  disabled={hostControlsUnavailable}
-                  onClick={() => {
-                    endConfirmationRoundIdRef.current = snapshot.round?.id ?? null;
-                    setEndConfirmationOpen(true);
-                  }}
-                  ref={endRoundButtonRef}
-                  tone="danger"
-                  type="button"
-                  variant="outline"
-                >
-                  End round
-                </Button>
-              ) : null}
-            </div>
-            {unresolvedCommand !== null ? (
-              <Button
-                data-host-action="retry-command"
-                disabled={hostAuthorityUnavailable || commandPending}
-                onClick={() => void runCommand(unresolvedCommand)}
-                type="button"
-                variant="outline"
-              >
-                Retry {commandActionLabel(unresolvedCommand)}
-              </Button>
-            ) : null}
-            {eligibleAbsences.length > 0 ? (
-              <div className="absence-overrides">
-                <h3>Current player absences</h3>
-                <p>An override applies only to this absence. It never resumes calling.</p>
-                {eligibleAbsences.map((participant) => {
-                  if (participant.presence.status !== "absent") return null;
-                  return (
-                    <Button
-                      data-host-action="override-absence"
-                      data-participant-id={participant.id}
-                      data-presence-generation={participant.presence.generation}
-                      disabled={hostControlsUnavailable}
-                      key={participant.id}
-                      onClick={() =>
-                        void runCommand({
-                          type: "override-absence",
-                          code,
-                          participantId: participant.id,
-                          presenceGeneration: participant.presence.generation,
-                        })
-                      }
-                      type="button"
-                      variant="outline"
-                    >
-                      Override absence for {participant.username}
-                    </Button>
-                  );
-                })}
-              </div>
-            ) : null}
+            <HostActions
+              code={code}
+              roundStage={roundStage}
+              hostControlsUnavailable={hostControlsUnavailable}
+              runCommand={runCommand}
+              blockingAbsentPlayer={blockingAbsentPlayer}
+              canCallNext={canCallNext}
+              callNextButtonRef={callNextButtonRef}
+              continuationPatternId={continuationPatternId}
+              continuationPatternName={continuationPatternName}
+              endRoundButtonRef={endRoundButtonRef}
+              openConfirmation={() => {
+                endConfirmationRoundIdRef.current = snapshot.round?.id ?? null;
+                setEndConfirmationOpen(true);
+              }}
+              unresolvedCommand={unresolvedCommand}
+              hostAuthorityUnavailable={hostAuthorityUnavailable}
+              commandPending={commandPending}
+              eligibleAbsences={eligibleAbsences}
+            />{" "}
           </section>
         ) : null}
 
@@ -2526,26 +1908,11 @@ export function PrivateLobbyPage({
           <h2 id="round-details-heading">Round details</h2>
           <div className="live-game-detail">
             <div>
-              <h3>Call history</h3>
-              {snapshot.calls.length === 0 ? (
-                <p>No balls called yet.</p>
-              ) : (
-                <ol
-                  aria-label="Calls in chronological order, newest at end"
-                  className="call-history"
-                  onScroll={(event) => {
-                    const history = event.currentTarget;
-                    followCallHistoryRef.current =
-                      history.scrollHeight - history.scrollTop - history.clientHeight <= 24;
-                  }}
-                  ref={callHistoryRef}
-                  tabIndex={0}
-                >
-                  {snapshot.calls.map((call) => (
-                    <li key={call.id}>{ballLabel(call.ball)}</li>
-                  ))}
-                </ol>
-              )}
+              <CallHistory
+                snapshot={snapshot}
+                callHistoryRef={callHistoryRef}
+                followCallHistoryRef={followCallHistoryRef}
+              />{" "}
             </div>
             <div>
               <h3>{patternName ?? "Winning pattern"}</h3>
@@ -2668,60 +2035,18 @@ export function PrivateLobbyPage({
 
           {hostCanConfigure ? (
             <form aria-label="Host lobby setup" className="host-setup-form" onSubmit={saveSetup}>
-              <Select
-                disabled={waitingControlsUnavailable}
-                id="lobby-pattern"
-                label="Winning pattern"
-                name="pattern"
-                onChange={(event) => {
-                  setPatternId(event.currentTarget.value);
-                  setSetupDraftDirty(true);
-                  commandSessionRef.current = null;
-                }}
-                required
-                value={patternId}
-              >
-                {patterns.map((pattern) => (
-                  <Option key={pattern.id} value={pattern.id}>
-                    {patternLabel(pattern, duplicatePatternNames)}
-                  </Option>
-                ))}
-              </Select>
-              <Select
-                disabled={waitingControlsUnavailable}
-                id="lobby-call-mode"
-                label="Call mode"
-                name="callMode"
-                onChange={(event) => {
-                  setCallMode(event.currentTarget.value as CallConfiguration["mode"]);
-                  setSetupDraftDirty(true);
-                  commandSessionRef.current = null;
-                }}
-                value={callMode}
-              >
-                <Option value="manual">Manual</Option>
-                <Option value="automatic">Automatic</Option>
-              </Select>
-              {callMode === "automatic" ? (
-                <Select
-                  disabled={waitingControlsUnavailable}
-                  id="lobby-call-interval"
-                  label="Call interval"
-                  name="callInterval"
-                  onChange={(event) => {
-                    setInterval(event.currentTarget.value);
-                    setSetupDraftDirty(true);
-                    commandSessionRef.current = null;
-                  }}
-                  value={interval}
-                >
-                  {AUTOMATIC_INTERVALS.map((seconds) => (
-                    <Option key={seconds} value={String(seconds)}>
-                      {seconds} seconds
-                    </Option>
-                  ))}
-                </Select>
-              ) : null}
+              <SetupFields
+                patternId={patternId}
+                patterns={patterns}
+                duplicatePatternNames={duplicatePatternNames}
+                waitingControlsUnavailable={waitingControlsUnavailable}
+                callMode={callMode}
+                interval={interval}
+                setPatternId={setPatternId}
+                setInterval={setInterval}
+                setCallMode={setCallMode}
+                dirtySetup={dirtySetup}
+              />
               <p className="setup-guidance" id="setup-guidance">
                 {realtimeAuthorityUncertain
                   ? "Host actions become available after the realtime snapshot is synchronized."
