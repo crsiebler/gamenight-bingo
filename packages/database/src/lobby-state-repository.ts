@@ -12,7 +12,7 @@ import {
   normalizeUsername,
   type UsernameNormalizationResult,
 } from "@gamenight-bingo/domain";
-import { Client, type Notification } from "pg";
+import { Client, type Notification, type PoolConfig } from "pg";
 
 import {
   Prisma,
@@ -4069,7 +4069,10 @@ export async function connectDatabase(
   connectionString: string,
   options: DatabaseConnectionOptions = {},
 ): Promise<DatabaseConnection> {
-  const adapter = new PrismaPg({ connectionString });
+  // Prisma can issue overlapping relation reads on one transaction client.
+  // Use pg's ordered pipeline instead of its deprecated implicit query queue.
+  const poolConfig = { connectionString, pipeline: true } satisfies PoolConfig;
+  const adapter = new PrismaPg(poolConfig);
   const prisma = new PrismaClient({ adapter });
   await prisma.$connect();
   const activeLobbyEvents = new PostgresActiveLobbyEventSubscriber(connectionString, prisma);
