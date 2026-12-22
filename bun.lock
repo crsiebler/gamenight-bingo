@@ -49,7 +49,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@crsiebler/design-tokens": "file:../../vendor/design-system/crsiebler-design-tokens-0.1.0.tgz",
-        "@crsiebler/ui": "file:../../vendor/design-system/crsiebler-ui-0.1.0.tgz",
+        "@crsiebler/ui": "file:../../vendor/design-system/crsiebler-ui-0.1.2.tgz",
         "@gamenight-bingo/contracts": "workspace:*",
         "@gamenight-bingo/database": "workspace:*",
         "@gamenight-bingo/domain": "workspace:*",
@@ -129,7 +129,7 @@
 
     "@crsiebler/design-tokens": ["@crsiebler/design-tokens@../../vendor/design-system/crsiebler-design-tokens-0.1.0.tgz", {}, "sha512-/TXHrsQokHamBo2TiTBp9+EmlV4jMTWd6LWcfjUOLz0clIL7uWKad1rHSUW/SmTVhUN/8xuGsrkClvcfdxxU5Q=="],
 
-    "@crsiebler/ui": ["@crsiebler/ui@../../vendor/design-system/crsiebler-ui-0.1.0.tgz", { "peerDependencies": { "@crsiebler/design-tokens": "0.1.0", "react": "^19.1.0", "react-dom": "^19.1.0" } }, "sha512-0oolGYqKQYrR07Bx2A6StsjGmm/y4ro3iJx3qcbsnLSlC74RPHb0FFvtFFnpJxjvbLp7j4JL5pbQfx/tzztgIQ=="],
+    "@crsiebler/ui": ["@crsiebler/ui@../../vendor/design-system/crsiebler-ui-0.1.2.tgz", { "peerDependencies": { "@crsiebler/design-tokens": "0.1.0", "react": "^19.1.0", "react-dom": "^19.1.0" } }, "sha512-RKpQWHm3o8zr0MqXmv5d52xnFD6FPOgBAhBlf1jtAUnzvQ2LY008ySVdYm9KO15Z9mgyAFoox/ivQTKyma/GOA=="],
 
     "@electric-sql/pglite": ["@electric-sql/pglite@0.4.3", "", {}, "sha512-ichuWTgtd4mOM1G4SpyGJa5trT03lWbMypDV0fUXUCXg5hiHqVAz/bZyV68NqmkLB7WcYmj1RMJVSp8HV/v/ZQ=="],
 
