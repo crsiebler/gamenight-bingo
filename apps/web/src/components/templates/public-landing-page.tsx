@@ -86,10 +86,10 @@ export function PublicLandingPage({
             GameNight Bingo keeps the round together.
           </p>
           <div className="hero-actions">
-            <a className="hero-jump" data-tone="primary" href="#create-lobby">
+            <a className="hero-jump" href="#create-lobby">
               Start a lobby
             </a>
-            <a className="hero-jump" href="#join-lobby">
+            <a className="hero-jump hero-jump-secondary" href="#join-lobby">
               Join with a code
             </a>
           </div>

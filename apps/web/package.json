@@ -14,8 +14,8 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "socket.io-client": "4.8.4",
-    "@crsiebler/design-tokens": "file:../../vendor/design-system/crsiebler-design-tokens-0.3.0.tgz",
-    "@crsiebler/ui": "file:../../vendor/design-system/crsiebler-ui-0.4.0.tgz"
+    "@crsiebler/design-tokens": "file:../../vendor/design-system/crsiebler-design-tokens-0.2.0.tgz",
+    "@crsiebler/ui": "file:../../vendor/design-system/crsiebler-ui-0.3.0.tgz"
   },
   "scripts": {
     "build": "next build --webpack",

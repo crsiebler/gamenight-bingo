@@ -2468,13 +2468,6 @@ describe("PrivateLobbyPage", () => {
     expect(within(manualControls).getByRole("button", { name: "Pause calling" })).toBeVisible();
     expect(within(manualControls).getByRole("button", { name: "Call Next" })).toBeVisible();
     expect(within(manualControls).getByRole("button", { name: "End round" })).toBeVisible();
-    expect(Array.from(manualControls.querySelectorAll('[data-tone="primary"]'))).toEqual([
-      within(manualControls).getByRole("button", { name: "Call Next" }),
-    ]);
-    expect(within(manualControls).getByRole("button", { name: "End round" })).toHaveAttribute(
-      "data-tone",
-      "danger",
-    );
     expect(within(manualControls).getByText(/manual mode.*only advances/i)).toBeVisible();
     expect(within(manualControls).queryByRole("button", { name: /resume/i })).toBeNull();
     expect(within(manualControls).queryByRole("button", { name: /continue/i })).toBeNull();

@@ -286,7 +286,7 @@ export function CreateLobbyForm({
       ) : null}
 
       {result === null && retryAvailable ? (
-        <Button disabled={submitting} ref={submitButtonRef} tone="primary" type="submit">
+        <Button disabled={submitting} ref={submitButtonRef} type="submit">
           {submitting ? "Creating lobby..." : locked ? "Retry creation" : "Create lobby"}
         </Button>
       ) : null}

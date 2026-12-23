@@ -2,15 +2,10 @@
 @import "@crsiebler/ui/styles.css";
 :root {
   --dls-action: var(--bingo-action-primary);
-  --dls-hover: var(--bingo-action-hover);
-  --bingo-action-hover: #17335e;
-  --bingo-action-neutral: var(--bingo-ink);
-  --bingo-board-fill: #d5e4f0;
-  --bingo-board-ink: #102a43;
-  --bingo-board-free: #fff8e8;
+  --dls-hover: #17335e;
   --bingo-surface: #ffffff;
-  --bingo-note: #eaf0f4;
-  --bingo-caption: #425466;
+  --bingo-note: #e9f8f2;
+  --bingo-caption: #8a2e28;
   --bingo-focus: #7a2e00;
   --bingo-navy: #102a43;
   --dls-on-action: var(--bingo-action-on-solid);
@@ -46,7 +41,9 @@ html {
 }
 
 body {
-  background: var(--bingo-paper);
+  background:
+    radial-gradient(circle at 12% 8%, rgb(246 196 83 / 35%), transparent 22rem),
+    linear-gradient(180deg, #fff8e8 0%, #fffdf7 52%, #e9f8f2 100%);
   color: var(--bingo-ink);
   margin: 0;
   min-width: 0;
@@ -62,8 +59,8 @@ html[data-dls-theme="dark"] :is(.appearance-bar, .landing-page, .private-state-c
   --bingo-ink: #fff8e8;
   --bingo-paper: #102a43;
   --bingo-surface: #193852;
-  --bingo-note: #24435d;
-  --bingo-caption: #c2d5e6;
+  --bingo-note: #124338;
+  --bingo-caption: #f6c453;
   --bingo-focus: #f6c453;
   --bingo-action-primary: #9de0c6;
   --bingo-action-on-solid: #102a43;
@@ -73,9 +70,7 @@ html[data-dls-theme="dark"] :is(.appearance-bar, .landing-page, .private-state-c
   --bingo-text-danger: #ffaba2;
   --dls-action: var(--bingo-action-primary);
   --dls-on-action: var(--bingo-action-on-solid);
-  --bingo-action-hover: #c0f0dc;
-  --bingo-action-neutral: var(--bingo-ink);
-  --dls-hover: var(--bingo-action-hover);
+  --dls-hover: #c0f0dc;
   --dls-focus: var(--bingo-focus);
   color: var(--bingo-ink);
 }
@@ -149,10 +144,10 @@ h2 {
 }
 
 .hero-jump {
-  background: transparent;
-  border: 0.125rem solid currentColor;
+  background: var(--bingo-action-primary);
+  border: 0.125rem solid var(--bingo-action-primary);
   border-radius: 999px;
-  color: var(--bingo-ink);
+  color: var(--bingo-action-on-solid);
   display: inline-flex;
   font-weight: 800;
   justify-content: center;
@@ -168,21 +163,9 @@ h2 {
   gap: 0.75rem;
 }
 
-.hero-jump[data-tone="primary"] {
-  background: var(--bingo-action-primary);
-  border-color: var(--bingo-action-primary);
-  color: var(--bingo-action-on-solid);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .landing-page [data-tone="primary"]:hover:not(:disabled, [aria-disabled="true"]) {
-    --bingo-action-primary: var(--bingo-action-hover);
-  }
-}
-
-.landing-page [data-tone="primary"]:active:not(:disabled, [aria-disabled="true"]) {
-  --bingo-action-primary: var(--bingo-action-hover);
-  box-shadow: inset 0 0 0 2px currentColor;
+.hero-jump-secondary {
+  background: transparent;
+  color: var(--bingo-ink);
 }
 
 .bingo-board {
@@ -201,7 +184,7 @@ h2 {
 }
 
 .board-label {
-  color: var(--bingo-board-free);
+  color: var(--bingo-gold);
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(1.3rem, 6vw, 2.4rem);
   font-weight: 900;
@@ -222,12 +205,12 @@ h2 {
 
 .board-ball:nth-of-type(7n + 1),
 .board-ball:nth-of-type(7n + 4) {
-  background: var(--bingo-board-fill);
-  color: var(--bingo-board-ink);
+  background: var(--bingo-coral);
+  color: #ffffff;
 }
 
 .board-ball-free {
-  background: var(--bingo-board-free);
+  background: var(--bingo-mint);
   font-size: clamp(0.5rem, 2.4vw, 0.8rem);
 }
 
@@ -249,7 +232,7 @@ h2 {
 
 .join-form {
   background: var(--bingo-surface);
-  border: 0.2rem solid var(--bingo-border-control);
+  border: 0.2rem solid var(--bingo-gold);
   border-radius: 1.5rem;
   box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 24%);
   color: var(--bingo-ink);
@@ -301,9 +284,9 @@ h2 {
 }
 
 .how-to li::before {
-  color: var(--bingo-ink);
+  color: var(--bingo-navy);
   align-items: center;
-  background: var(--bingo-note);
+  background: var(--bingo-gold);
   border-radius: 50%;
   content: counter(how-to);
   display: flex;
@@ -320,7 +303,7 @@ h2 {
 
 .privacy-note {
   background: var(--bingo-note);
-  border-left: 0.35rem solid var(--bingo-border-control);
+  border-left: 0.35rem solid #26735b;
   border-radius: 0 1rem 1rem 0;
   line-height: 1.5;
   padding: 1.25rem;
@@ -336,7 +319,7 @@ h2 {
 
 .create-form {
   background: var(--bingo-paper);
-  border: 0.125rem solid var(--bingo-border-control);
+  border: 0.125rem solid #d9cba9;
   border-radius: 1.5rem;
   box-shadow: 0 1.25rem 3rem rgb(16 42 67 / 12%);
   display: grid;
@@ -358,7 +341,7 @@ h2 {
 
 .lobby-ready {
   background: var(--bingo-surface);
-  border: 0.18rem dashed var(--bingo-border-control);
+  border: 0.18rem dashed #26735b;
   border-radius: 1rem;
   display: grid;
   gap: 0.35rem;
@@ -540,7 +523,8 @@ h2 {
 }
 
 .share-panel {
-  --bingo-action-neutral: var(--bingo-theme-text-inverse, #ffffff);
+  --bingo-action-on-solid: var(--bingo-ink);
+  --bingo-action-primary: var(--bingo-gold);
   background: var(--bingo-ink);
   border-color: var(--bingo-ink);
   color: #ffffff;

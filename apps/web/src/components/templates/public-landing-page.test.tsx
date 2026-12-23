@@ -37,18 +37,6 @@ describe("PublicLandingPage", () => {
     }
   });
 
-  it("reserves the landing accent for starting a lobby", () => {
-    const { container } = render(<PublicLandingPage patterns={patterns} />);
-    expect(Array.from(container.querySelectorAll('[data-tone="primary"]'))).toEqual([
-      screen.getByRole("link", { name: "Start a lobby" }),
-      screen.getByRole("button", { name: "Create lobby" }),
-    ]);
-    expect(screen.getByRole("button", { name: "Find lobby" })).toHaveAttribute(
-      "data-tone",
-      "neutral",
-    );
-  });
-
   it("presents the public create journey and page metadata", () => {
     render(<PublicLandingPage patterns={patterns} />);
 
