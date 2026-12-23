@@ -75,7 +75,7 @@ export function PublicLandingPage({
   playerReconnectWindowSeconds = 120,
 }: PublicLandingPageProps) {
   return (
-    <main>
+    <main className="landing-page">
       <JsonLd schema={publicSchema} />
       <section className="hero-shell">
         <div className="hero-copy">

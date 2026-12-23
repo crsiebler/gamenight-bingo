@@ -111,6 +111,9 @@ export function BingoCard({
   return (
     <>
       <div className="bingo-card-scroll">
+        <p className="card-navigation-hint">
+          Swipe across the card or use the arrow keys to reach every column.
+        </p>
         <table className="bingo-card">
           <caption>Your Bingo card</caption>
           <thead>

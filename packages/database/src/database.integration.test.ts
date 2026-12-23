@@ -384,8 +384,20 @@ function scriptedCodes(codes: readonly string[]): () => string {
 describeDatabase("PostgreSQL durable game state", () => {
   const connections: Awaited<ReturnType<typeof connectDatabase>>[] = [];
   let pool: Pool;
+  const queryWarnings: string[] = [];
+  function recordQueryWarning(warning: Error) {
+    if (
+      warning.name === "DeprecationWarning" &&
+      warning.message.includes(
+        "Calling client.query() when the client is already executing a query",
+      )
+    ) {
+      queryWarnings.push(warning.message);
+    }
+  }
 
   beforeAll(() => {
+    process.on("warning", recordQueryWarning);
     if (testDatabaseUrl === undefined) {
       return;
     }
@@ -398,7 +410,9 @@ describeDatabase("PostgreSQL durable game state", () => {
   });
 
   afterAll(async () => {
+    process.off("warning", recordQueryWarning);
     await pool?.end();
+    expect(queryWarnings).toEqual([]);
   });
 
   async function connect() {

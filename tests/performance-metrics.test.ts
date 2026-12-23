@@ -13,6 +13,10 @@ import {
 
 describe("single-instance performance metrics", () => {
   test("uses managed Chromium by default and permits an explicit browser channel", () => {
+    expect(performanceBrowserLaunchOptions("brave")).toMatchObject({
+      chromiumSandbox: true,
+      executablePath: expect.stringContaining("Brave Browser.app"),
+    });
     expect(performanceBrowserLaunchOptions(undefined)).toEqual({ headless: true });
     expect(performanceBrowserLaunchOptions("chrome")).toEqual({
       channel: "chrome",

@@ -27,5 +27,13 @@ export function LinkButton({ rel, style, target, ...props }: LinkButtonProps) {
         )
       : rel;
 
-  return <Link {...props} rel={safeRel} style={{ ...linkStyle, ...style }} target={target} />;
+  return (
+    <Link
+      {...props}
+      data-bingo-button=""
+      rel={safeRel}
+      style={{ ...linkStyle, ...style }}
+      target={target}
+    />
+  );
 }

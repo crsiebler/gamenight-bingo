@@ -37,6 +37,7 @@ export function Button({
   return (
     <button
       {...props}
+      data-bingo-button=""
       disabled={disabled}
       type={type}
       style={{

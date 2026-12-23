@@ -371,7 +371,11 @@ then refactor while green.
 - Use multi-client Socket.IO tests for ordering, presence, reconnects, timers,
   and co-winner behavior.
 - Use React Testing Library for component behavior and Playwright for browser
-  journeys. Frontend stories also require manual browser verification.
+  journeys. For the local frontend refactor, automated browser and Axe
+  checks replace manual story verification. For this local refactor only, run Brave via Playwright and native Safari
+  via safaridriver instead of the general browser matrix below. Preserve
+  secure-cookie protections and all separate release obligations.
+  Other frontend work retains manual browser verification.
 - Accessibility regressions pair state-focused component tests with browser Axe
   scans; derive the complete cross-theme semantic/visual matrix from canonical
   generated moodboards, keep Chromium screenshot baselines scoped to stable

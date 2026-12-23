@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
+import { AppearanceToggle } from "@/atoms";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,14 +11,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "light",
+  colorScheme: "light dark",
   themeColor: "#102a43",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <header className="appearance-bar">
+          <AppearanceToggle />
+        </header>
+        {children}
+      </body>
     </html>
   );
 }

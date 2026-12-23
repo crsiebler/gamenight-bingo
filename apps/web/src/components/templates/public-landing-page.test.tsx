@@ -1,7 +1,9 @@
 import "@testing-library/jest-dom/vitest";
 
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+
+import { AppearanceToggle } from "@/atoms";
 
 import HomePage, { metadata } from "../../app/page.js";
 import { PublicLandingPage } from "./public-landing-page.js";
@@ -9,6 +11,32 @@ import { PublicLandingPage } from "./public-landing-page.js";
 const patterns = [{ id: "standard-one-line", name: "One Line", category: "standard" }] as const;
 
 describe("PublicLandingPage", () => {
+  it("remembers display preferences independently of the host's lobby theme", () => {
+    localStorage.setItem("bingo-appearance", "light");
+    try {
+      const view = render(
+        <>
+          <AppearanceToggle />
+          <PublicLandingPage patterns={patterns} />
+        </>,
+      );
+      const hostTheme = screen.getByRole("combobox", { name: /^theme/i });
+      fireEvent.change(hostTheme, { target: { value: "animals" } });
+      fireEvent.click(screen.getByRole("button", { name: "Dark mode" }));
+      expect(document.documentElement).toHaveAttribute("data-dls-theme", "dark");
+      expect(hostTheme).toHaveValue("animals");
+      view.unmount();
+      render(<AppearanceToggle />);
+      expect(screen.getByRole("button", { name: "Dark mode" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+    } finally {
+      localStorage.removeItem("bingo-appearance");
+      document.documentElement.removeAttribute("data-dls-theme");
+    }
+  });
+
   it("presents the public create journey and page metadata", () => {
     render(<PublicLandingPage patterns={patterns} />);
 
