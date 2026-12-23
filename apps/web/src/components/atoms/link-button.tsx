@@ -5,11 +5,11 @@ export type LinkButtonProps = ComponentPropsWithoutRef<typeof Link>;
 
 const linkStyle: CSSProperties = {
   alignItems: "center",
-  backgroundColor: "var(--bingo-action-primary, #1d4ed8)",
-  border: "2px solid var(--bingo-action-primary, #1d4ed8)",
+  backgroundColor: "transparent",
+  border: "2px solid currentColor",
   borderRadius: "0.5rem",
   boxSizing: "border-box",
-  color: "var(--bingo-action-on-solid, #ffffff)",
+  color: "var(--bingo-ink, #102a43)",
   display: "inline-flex",
   fontWeight: 700,
   justifyContent: "center",

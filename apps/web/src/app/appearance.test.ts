@@ -39,9 +39,38 @@ for (const mode of ["light", "dark"]) {
       for (const control of ["border-control", "border-danger", "focus", "action-primary"])
         check(control, surface, 3);
     }
+    for (const key of [
+      "caption",
+      "focus",
+      "ink",
+      "note",
+      "board-fill",
+      "board-ink",
+      "board-free",
+      "navy",
+      "gold",
+      "coral",
+      "text-muted",
+      "border-control",
+    ]) {
+      expect([color("action-primary"), color("action-hover")], key).not.toContain(color(key));
+    }
+    check("action-on-solid", "action-hover");
+    check("action-hover", "paper", 3);
+    check("action-hover", "surface", 3);
     check("ink", "note");
+    check("navy", "board-free");
+    check("board-ink", "board-fill");
     check("navy", "gold");
     check("navy", "mint");
     check("action-on-solid", "action-primary");
   });
 }
+
+it("reserves the hero fill for the host journey", () => {
+  const hero = css.match(/\.hero-jump\s*\{([^}]+)\}/)?.[1];
+  expect(hero).toContain("border: 0.125rem solid currentColor");
+  expect(hero).not.toContain("var(--bingo-action-primary)");
+  const host = css.match(/\.hero-jump\[data-tone="primary"\]\s*\{([^}]+)\}/)?.[1];
+  expect(host).toContain("background: var(--bingo-action-primary)");
+});

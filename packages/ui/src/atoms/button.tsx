@@ -17,9 +17,9 @@ const toneColors: Record<ButtonTone, string> = {
 export function Button({
   disabled,
   style,
-  tone = "primary",
+  tone = "neutral",
   type = "button",
-  variant = "solid",
+  variant = tone === "neutral" ? "outline" : "solid",
   ...props
 }: ButtonProps) {
   const color = toneColors[tone];
@@ -28,7 +28,12 @@ export function Button({
       ? {
           backgroundColor: color,
           borderColor: color,
-          color: "var(--bingo-action-on-solid, #ffffff)",
+          color:
+            tone === "primary"
+              ? "var(--bingo-action-on-solid, #ffffff)"
+              : tone === "danger"
+                ? "#ffffff"
+                : "var(--bingo-surface, #ffffff)",
         }
       : variant === "outline"
         ? { backgroundColor: "transparent", borderColor: color, color }
@@ -38,6 +43,7 @@ export function Button({
     <button
       {...props}
       data-bingo-button=""
+      data-tone={tone}
       disabled={disabled}
       type={type}
       style={{

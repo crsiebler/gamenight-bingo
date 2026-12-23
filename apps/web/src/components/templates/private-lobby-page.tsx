@@ -2077,6 +2077,7 @@ export function PrivateLobbyPage({
                   aria-describedby="setup-guidance"
                   aria-disabled={startUnavailable}
                   data-host-action="start-round"
+                  tone="primary"
                   onClick={() => {
                     if (!startUnavailable) {
                       void runCommand({ type: "start-round", code }, "Starting the first round...");

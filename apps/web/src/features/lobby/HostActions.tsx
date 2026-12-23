@@ -54,6 +54,7 @@ export function HostActions({
         {roundStage === "paused" ? (
           <Button
             data-host-action="resume-round"
+            tone="primary"
             disabled={hostControlsUnavailable || blockingAbsentPlayer}
             onClick={() => void runCommand({ type: "resume-round", code })}
             type="button"
@@ -64,6 +65,7 @@ export function HostActions({
         {canCallNext ? (
           <Button
             data-host-action="call-next"
+            tone="primary"
             disabled={hostControlsUnavailable || blockingAbsentPlayer}
             onClick={() => void runCommand({ type: "call-next", code })}
             ref={callNextButtonRef}
@@ -77,6 +79,7 @@ export function HostActions({
         continuationPatternId !== null ? (
           <Button
             data-host-action="continue-round"
+            tone="primary"
             data-pattern-id={continuationPatternId}
             disabled={hostControlsUnavailable || blockingAbsentPlayer}
             onClick={() =>
