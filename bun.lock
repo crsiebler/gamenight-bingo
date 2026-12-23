@@ -48,8 +48,8 @@
       "name": "@gamenight-bingo/web",
       "version": "0.0.0",
       "dependencies": {
-        "@crsiebler/design-tokens": "file:../../vendor/design-system/crsiebler-design-tokens-0.1.0.tgz",
-        "@crsiebler/ui": "file:../../vendor/design-system/crsiebler-ui-0.1.2.tgz",
+        "@crsiebler/design-tokens": "file:../../vendor/design-system/crsiebler-design-tokens-0.2.0.tgz",
+        "@crsiebler/ui": "file:../../vendor/design-system/crsiebler-ui-0.3.0.tgz",
         "@gamenight-bingo/contracts": "workspace:*",
         "@gamenight-bingo/database": "workspace:*",
         "@gamenight-bingo/domain": "workspace:*",
@@ -127,9 +127,9 @@
 
     "@cacheable/utils": ["@cacheable/utils@2.5.2", "", { "dependencies": { "hashery": "^3.0.2", "keyv": "^5.6.0" } }, "sha512-tg+/fHidqcD3cDa1n3CzrGjCVL9UzxP4UORvMgNtR1qSa3k95v8qkD3JfigHJwkoyec3ewI4pDlSIvWbs709pQ=="],
 
-    "@crsiebler/design-tokens": ["@crsiebler/design-tokens@../../vendor/design-system/crsiebler-design-tokens-0.1.0.tgz", {}, "sha512-/TXHrsQokHamBo2TiTBp9+EmlV4jMTWd6LWcfjUOLz0clIL7uWKad1rHSUW/SmTVhUN/8xuGsrkClvcfdxxU5Q=="],
+    "@crsiebler/design-tokens": ["@crsiebler/design-tokens@../../vendor/design-system/crsiebler-design-tokens-0.2.0.tgz", {}, "sha512-HM9E2IoS/gUsts5E3tBJjL0w8BuXbKMYmerWQEbMHT6sLm69EgY7Mgn3+SnyPR4xKggI2cqF9H3odG1b1Pg6KA=="],
 
-    "@crsiebler/ui": ["@crsiebler/ui@../../vendor/design-system/crsiebler-ui-0.1.2.tgz", { "peerDependencies": { "@crsiebler/design-tokens": "0.1.0", "react": "^19.1.0", "react-dom": "^19.1.0" } }, "sha512-RKpQWHm3o8zr0MqXmv5d52xnFD6FPOgBAhBlf1jtAUnzvQ2LY008ySVdYm9KO15Z9mgyAFoox/ivQTKyma/GOA=="],
+    "@crsiebler/ui": ["@crsiebler/ui@../../vendor/design-system/crsiebler-ui-0.3.0.tgz", { "peerDependencies": { "@crsiebler/design-tokens": "0.2.0", "react": "^19.1.0", "react-dom": "^19.1.0" } }, "sha512-Ujx2h+IyYDn93Up/VgscMdLxe9ROf3zogIA18W8dYBzVK8GUkwojhe9RoRGePBtTEa7r2p+QQrSkbb4h3VdNkw=="],
 
     "@electric-sql/pglite": ["@electric-sql/pglite@0.4.3", "", {}, "sha512-ichuWTgtd4mOM1G4SpyGJa5trT03lWbMypDV0fUXUCXg5hiHqVAz/bZyV68NqmkLB7WcYmj1RMJVSp8HV/v/ZQ=="],
 

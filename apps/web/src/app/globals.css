@@ -2,14 +2,19 @@
 @import "@crsiebler/ui/styles.css";
 :root {
   --dls-action: var(--bingo-action-primary);
-  --dls-hover: #a32121;
+  --dls-hover: #17335e;
+  --bingo-surface: #ffffff;
+  --bingo-note: #e9f8f2;
+  --bingo-caption: #8a2e28;
+  --bingo-focus: #7a2e00;
+  --bingo-navy: #102a43;
   --dls-on-action: var(--bingo-action-on-solid);
   --bingo-ink: #102a43;
   --bingo-paper: #fff8e8;
   --bingo-coral: #b83a34;
   --bingo-mint: #9de0c6;
   --bingo-gold: #f6c453;
-  --bingo-action-primary: #c53d35;
+  --bingo-action-primary: #234a86;
   --bingo-action-on-solid: #ffffff;
   --bingo-border-control: #526777;
   --bingo-border-danger: #a32121;
@@ -44,11 +49,45 @@ body {
   min-width: 0;
 }
 
+/* Personal display preferences never override the shared game catalog. */
+html[data-dls-theme="dark"],
+html[data-dls-theme="dark"] body {
+  background: var(--bingo-navy);
+}
+html[data-dls-theme="dark"] :is(.appearance-bar, .landing-page, .private-state-card) {
+  color-scheme: dark;
+  --bingo-ink: #fff8e8;
+  --bingo-paper: #102a43;
+  --bingo-surface: #193852;
+  --bingo-note: #124338;
+  --bingo-caption: #f6c453;
+  --bingo-focus: #f6c453;
+  --bingo-action-primary: #9de0c6;
+  --bingo-action-on-solid: #102a43;
+  --bingo-border-control: #a6bacb;
+  --bingo-border-danger: #ffaba2;
+  --bingo-text-muted: #c2d5e6;
+  --bingo-text-danger: #ffaba2;
+  --dls-action: var(--bingo-action-primary);
+  --dls-on-action: var(--bingo-action-on-solid);
+  --dls-hover: #c0f0dc;
+  --dls-focus: var(--bingo-focus);
+  color: var(--bingo-ink);
+}
+
+.appearance-bar {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: 1rem 1.25rem 0;
+}
+
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 a:focus-visible {
-  outline: 0.25rem solid #7a2e00;
+  outline: 0.25rem solid var(--bingo-focus);
   outline-offset: 0.1875rem;
 }
 
@@ -82,7 +121,7 @@ h2 {
   margin: 0 auto;
   max-width: 78rem;
   overflow: hidden;
-  padding: 3rem 1.25rem 4.5rem;
+  padding: 1rem 1.25rem 4.5rem;
 }
 
 .hero-copy {
@@ -90,7 +129,7 @@ h2 {
 }
 
 .eyebrow {
-  color: #8a2e28;
+  color: var(--bingo-caption);
   font-size: 0.78rem;
   font-weight: 900;
   letter-spacing: 0.16em;
@@ -105,10 +144,10 @@ h2 {
 }
 
 .hero-jump {
-  background: var(--bingo-ink);
-  border: 0.125rem solid var(--bingo-ink);
+  background: var(--bingo-action-primary);
+  border: 0.125rem solid var(--bingo-action-primary);
   border-radius: 999px;
-  color: #ffffff;
+  color: var(--bingo-action-on-solid);
   display: inline-flex;
   font-weight: 800;
   justify-content: center;
@@ -131,7 +170,7 @@ h2 {
 
 .bingo-board {
   align-self: center;
-  background: var(--bingo-ink);
+  background: var(--bingo-navy);
   border: 0.55rem solid #ffffff;
   border-radius: 1.75rem;
   box-shadow: 0 1.75rem 4rem rgb(16 42 67 / 22%);
@@ -157,7 +196,7 @@ h2 {
   aspect-ratio: 1;
   background: #ffffff;
   border-radius: 50%;
-  color: var(--bingo-ink);
+  color: var(--bingo-navy);
   display: flex;
   font-size: clamp(0.7rem, 3.2vw, 1.2rem);
   font-weight: 900;
@@ -176,7 +215,7 @@ h2 {
 }
 
 .landing-grid {
-  background: #ffffff;
+  background: var(--bingo-surface);
   border-radius: 2rem 2rem 0 0;
   box-shadow: 0 -1rem 3rem rgb(16 42 67 / 8%);
   display: grid;
@@ -187,12 +226,12 @@ h2 {
 }
 
 .join-shell {
-  background: var(--bingo-ink);
+  background: var(--bingo-navy);
   padding: 4.5rem 1.25rem;
 }
 
 .join-form {
-  background: #ffffff;
+  background: var(--bingo-surface);
   border: 0.2rem solid var(--bingo-gold);
   border-radius: 1.5rem;
   box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 24%);
@@ -245,6 +284,7 @@ h2 {
 }
 
 .how-to li::before {
+  color: var(--bingo-navy);
   align-items: center;
   background: var(--bingo-gold);
   border-radius: 50%;
@@ -262,7 +302,7 @@ h2 {
 }
 
 .privacy-note {
-  background: #e9f8f2;
+  background: var(--bingo-note);
   border-left: 0.35rem solid #26735b;
   border-radius: 0 1rem 1rem 0;
   line-height: 1.5;
@@ -300,7 +340,7 @@ h2 {
 }
 
 .lobby-ready {
-  background: #ffffff;
+  background: var(--bingo-surface);
   border: 0.18rem dashed #26735b;
   border-radius: 1rem;
   display: grid;
@@ -457,7 +497,7 @@ h2 {
 
 .lobby-panel,
 .private-state-card {
-  background: #ffffff;
+  background: var(--bingo-surface);
   border: 0.125rem solid #d9cba9;
   border-radius: 1.5rem;
   box-shadow: 0 1.25rem 3rem rgb(16 42 67 / 10%);
