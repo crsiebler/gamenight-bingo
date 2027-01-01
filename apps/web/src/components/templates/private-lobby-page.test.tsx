@@ -1,3 +1,4 @@
+import { acceptSnapshot } from "@/features/lobby/snapshots";
 import "@testing-library/jest-dom/vitest";
 
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -1081,6 +1082,7 @@ describe("PrivateLobbyPage", () => {
       />,
     );
     await screen.findByText("Grace period: reconnecting");
+    await waitFor(() => expect(handlers).toBeDefined());
 
     act(() =>
       handlers?.onLobbyEvent(
@@ -1129,8 +1131,11 @@ describe("PrivateLobbyPage", () => {
       />,
     );
     await screen.findByRole("region", { name: "Live game status" });
+    await waitFor(() => expect(handlers).toBeDefined());
+    const connection = handlers;
+    if (!connection) throw new Error("No active realtime connection");
     act(() =>
-      handlers?.onLobbyEvent(
+      connection.onLobbyEvent(
         ActiveLobbyEventSchema.parse({
           schemaVersion: CONTRACT_SCHEMA_VERSION,
           type: "call",
@@ -1141,7 +1146,8 @@ describe("PrivateLobbyPage", () => {
       ),
     );
 
-    act(() => handlers?.onSnapshot(baseline));
+    expect(screen.getByText("I 17", { selector: ".current-call strong" })).toBeVisible();
+    act(() => connection.onSnapshot(baseline));
 
     expect(screen.getByText("I 17", { selector: ".current-call strong" })).toBeVisible();
     expect(requestResync).toHaveBeenCalledWith(2);
@@ -1178,6 +1184,7 @@ describe("PrivateLobbyPage", () => {
       />,
     );
     await screen.findByRole("region", { name: "Live game status" });
+    await waitFor(() => expect(handlers).toBeDefined());
 
     act(() =>
       handlers?.onLobbyEvent(
@@ -1497,6 +1504,7 @@ describe("PrivateLobbyPage", () => {
       />,
     );
     await screen.findByRole("button", { name: /b.*1.*called - mark.*available to mark/i });
+    await waitFor(() => expect(handlers?.onPrivateEvent).toBeDefined());
     const cardId = baseline.ownCard!.id;
 
     act(() =>
@@ -6046,4 +6054,15 @@ describe("PrivateLobbyPage", () => {
 
     expect(vi.mocked(audio.play).mock.calls.map(([role]) => role)).toEqual(["other-winner"]);
   });
+});
+
+it("keeps the newest accepted lobby across reordered and duplicate delivery", () => {
+  const current = snapshotFor("host", { eventSequence: 3 });
+  const older = snapshotFor("host", { eventSequence: 1 });
+  const late = acceptSnapshot(current, older);
+  expect(late.stale).toBe(true);
+  expect(late.next).toBe(current);
+  const duplicate = acceptSnapshot(current, current);
+  expect(duplicate.stale).toBe(false);
+  expect(duplicate.next).toEqual(current);
 });

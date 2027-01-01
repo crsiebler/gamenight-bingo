@@ -15,8 +15,16 @@ export interface CleanupStep {
 
 export function performanceBrowserLaunchOptions(channel: string | undefined): {
   readonly channel?: string;
+  readonly executablePath?: string;
+  readonly chromiumSandbox?: true;
   readonly headless: true;
 } {
+  if (channel === "brave")
+    return {
+      headless: true,
+      chromiumSandbox: true,
+      executablePath: "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+    };
   return channel === undefined ? { headless: true } : { channel, headless: true };
 }
 
